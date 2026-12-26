@@ -1,6 +1,6 @@
 const LINKS = {
   community: "https://www.roblox.com/communities/33319096/Outfits-Central#!/about",
-  hub: "https://www.roblox.com/games/119452074842123/"
+  hub: "https://www.roblox.com/join/ougr9"
 };
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
