@@ -30,6 +30,29 @@ footer{border-top:1px solid #ffffff16;letter-spacing:.1em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #editor.marking .normal,#editor.marking #compare,#editor.marking #save,#editor.marking #retry,#editor.marking #uniform,#editor:not(.marking) #markPanel{display:none!important}
 #markPanel p{margin:8px 0 14px}#lock,#editKeep{width:100%;margin:0 0 14px}#markPanel .row{margin:12px 0}#keep[aria-pressed=true]{border-color:#54deed;color:#82efff}#ring{position:absolute;pointer-events:none;border-radius:50%;border:1px solid white;box-shadow:0 0 0 1px #111;transform:translate(-50%,-50%);z-index:2}#frame{overflow:hidden}#stage{display:flex;align-items:safe center;justify-content:safe center}
+#studio{display:none}
+body:has(.marking){overflow:hidden}
+#editor.marking{--top:calc(58px + env(safe-area-inset-top));--bt:calc(78px + env(safe-area-inset-bottom));position:fixed;inset:0;z-index:10;margin:0;display:block;background:#070708;height:100dvh}
+.marking #studio,.marking .box{display:contents}
+#editor.marking aside,.marking .box>.row{display:none}
+#editor.marking #stage{position:absolute;inset:var(--top) 0 var(--bt);height:auto;margin:0;border-radius:0;scrollbar-width:none;overscroll-behavior:none;background:#101012;touch-action:none}
+#studio>div,#studio>button,#lens{position:absolute;z-index:4}
+#topbar,#dock{display:flex;left:0;right:0;align-items:center;background:#050506}
+#topbar{justify-content:space-between;height:var(--top);padding:env(safe-area-inset-top) 12px 0}
+#topbar div{display:flex;gap:16px}#topbar span{display:none}
+#studio button{background:transparent;border:none;padding:0;min-width:44px;min-height:44px}
+#studio svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none;margin:auto}
+#studio #lasso svg{stroke-dasharray:4 3}
+#dock{bottom:0;height:var(--bt);justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#dock button{width:min(20%,118px);color:#96969a;font-size:12px;font-weight:500}
+#dock span{display:block;margin-top:5px}
+#dock button[aria-pressed=true],#studio button:hover:not(:disabled){color:#62ebc0}
+#studio #goMark,#zoomDock,#options{bottom:calc(var(--bt) + 14px);background:#141416ed;box-shadow:0 3px 20px #0003;border:1px solid #ffffff20;border-radius:30px}
+#studio #goMark{right:14px;padding:0 20px;min-height:48px}
+#zoomDock{left:14px}
+#options{right:12px;width:min(345px,94%);padding:8px 18px;border-radius:18px;z-index:6;max-height:calc(100dvh - 158px);overflow:auto}
+#options p{font-size:13px;margin:0 0 8px}
+#lens{top:calc(var(--top) + 14px);left:14px;width:clamp(94px,27vw,160px);height:auto;border:3px solid #060606;border-radius:14px;box-shadow:0 3px 18px #0005;pointer-events:none}
 </style>
 <header><a href="/" aria-label="YOITES"><svg viewBox="0 0 202 32" width="155" height="26" aria-hidden="true"><g transform="translate(7 1) skewX(-11)" fill="currentColor"><path d="M0 0H10L17 11L24 0H34L21 19V30H12V19Z"/><path fill-rule="evenodd" d="M44 0H58Q67 0 67 9V21Q67 30 58 30H44Q35 30 35 21V9Q35 0 44 0M46 8Q44 8 44 11V19Q44 22 46 22H56Q58 22 58 19V11Q58 8 56 8Z"/><path d="M72 0H81V30H72ZM85 0H116V8H105V30H96V8H85ZM120 0H150V7H129V12H146V18H129V23H150V30H120ZM163 0H187V7H165Q161 7 163 11L181 12Q188 13 188 21Q188 30 179 30H154V23H176Q181 23 178 19L161 18Q153 17 154 9Q154 0 163 0"/></g></svg></a><span>RemoveBG</span></header>
 <main>
@@ -47,7 +70,16 @@ footer{border-top:1px solid #ffffff16;letter-spacing:.1em}
 </section>
 <section hidden id="job"><h2 id="phase" aria-live="polite"></h2><progress id="bar" max="100"></progress><button id="skip">Ir para o editor manual</button></section>
 <div id="status" role="status"></div>
-<section hidden id="editor">
+<section hidden id="editor"><div id="studio">
+<div id="topbar"><button id="exitMark" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span></button><div><button id="backStep" aria-label="Desfazer" title="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 9l6 5M4 9h10a6 6 0 0 1 0 12"/></svg><span>Desfazer</span></button><button id="forwardStep" aria-label="Refazer" title="Refazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l6 5-6 5M20 9H10a6 6 0 0 0 0 12"/></svg><span>Refazer</span></button></div><button id="doneMark" aria-label="Confirmar" title="Confirmar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Confirmar</span></button></div>
+<canvas id="lens" hidden width="240" height="240"></canvas>
+<div id="zoomDock"><button id="less" aria-label="Diminuir zoom">−</button><button id="scaleView" title="Ajustar à tela">100%</button><button id="more" aria-label="Aumentar zoom">+</button></div>
+<button id="goMark">Gerar</button>
+<div id="options" hidden><label class="row">Tamanho<input id="diam" type="range" min="2" max="120" value="32"><output id="diamText">32 px</output></label>
+<label class="row">Opacidade<input type="range" id="opacity" min="15" max="90" value="55"><output id="opText">55%</output></label>
+<div class="row"><label><input id="showLens" type="checkbox" checked> Lupa</label><button id="wipe">Limpar seleção</button></div>
+<p>Pinte o que deseja manter ou use o laço para preencher uma área. Use dois dedos para ampliar e mover. A marcação verde não sai no PNG.</p></div>
+<div id="dock"><button id="pen" aria-label="Pincel" title="Pincel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 14L18 3Q22 0 21 5L12 16M8 14Q4 13 4 18L2 21Q12 22 12 16Z"/></svg><span>Pincel</span></button><button id="lasso" aria-label="Laço" title="Laço"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15C-2 6 9 2 16 4S24 15 14 16L10 16M6 14Q2 17 6 19T10 15Q8 13 6 14M10 17Q16 22 20 20"/></svg><span>Laço</span></button><button id="rub" aria-label="Borracha" title="Borracha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14L14 3L21 10L10 21H8ZM8 9L15 16M10 21H22"/></svg><span>Borracha</span></button><button id="pan" aria-label="Mover" title="Mover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V22M2 12H22M9 5L12 2L15 5M9 19L12 22L15 19M5 9L2 12L5 15M19 9L22 12L19 15"/></svg><span>Mover</span></button><button id="prefs" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H8M12 6H21M3 17H14M18 17H21M8 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg><span>Ajustes</span></button></div></div>
 <div class="box">
 <div class="row"><button id="replace">＋ Nova imagem</button><small id="size"></small><button id="compare" aria-pressed="false">Comparar</button></div>
 <div id="stage"><div id="frame"><canvas id="out"></canvas><div hidden id="ring"></div><canvas hidden id="before"></canvas><div hidden id="split"></div></div></div>
@@ -132,19 +164,90 @@ const press=(id,b)=>$(id).setAttribute('aria-pressed',String(b));
 const guard=document.createElement('canvas'),ink=guard.getContext('2d'),saved=document.createElement('canvas');
 let marking=false,firstPass=false,marked=false,previous=[];
 function context(){return marking?ink:m}
-function lockLabel(){
+function lockLabel(){steps();
 $('lock').textContent=marked?(firstPass?'Travar e gerar recorte':'Travar e voltar'):(firstPass?'Gerar sem marcação':'Voltar sem proteção')
 }
+let future=[],touches=new Map(),pinch=null;
+function steps(){
+$('backStep').disabled=!historyStack.length;$('forwardStep').disabled=!future.length;
+$('goMark').textContent=firstPass?(marked?'Travar e gerar':'Gerar'):'Aplicar'
+}
+function travel(from,to){
+if(!from.length||drag)return;
+to.push(capture());put(ink,from.pop(),w,h);marked=true;marked=hasInk();lockLabel();render();steps()
+}
+$('backStep').onclick=()=>travel(historyStack,future);
+$('forwardStep').onclick=()=>travel(future,historyStack);
+$('doneMark').onclick=$('goMark').onclick=()=>$('lock').click();
+$('exitMark').onclick=()=>{
+if(drag)return;
+if(firstPass){
+if(marked&&!confirm('Descartar seleção e voltar?'))return;
+marking=false;marked=false;$('editor').classList.remove('marking');screen('home');historyStack=[];previous=[];return
+}
+$('lock').click()
+};
+function options(on){$('options').hidden=!on;press('prefs',on)}
+$('prefs').onclick=()=>options($('options').hidden);
+$('wipe').onclick=()=>{$('reset').click();options(false);steps()};
+$('diam').oninput=()=>{$('brush').value=$('diam').value;$('brush').oninput();$('diamText').value=$('diam').value+' px'};
+$('opacity').oninput=()=>{$('opText').value=$('opacity').value+'%';render()};
+const mapping={pen:'keep',rub:'unkeep',pan:'move',lasso:'lasso'};
+for(const [id,k] of Object.entries(mapping))$(id).onclick=()=>{if(!drag){options(false);tool(k)}};
+function focusZoom(z,x,y,anchor){
+const r=stage.getBoundingClientRect(),b=out.getBoundingClientRect();
+x??=r.left+r.width/2;y??=r.top+r.height/2;
+const [u,v]=anchor||[(x-b.left)/b.width,(y-b.top)/b.height];
+zoom=Math.max(1,Math.min(12,z));fit();
+const next=out.getBoundingClientRect();
+stage.scrollLeft+=next.left+next.width*u-x;stage.scrollTop+=next.top+next.height*v-y
+}
+$('more').onclick=()=>focusZoom(zoom*1.4);
+$('less').onclick=()=>focusZoom(zoom/1.4);
+$('scaleView').onclick=()=>focusZoom(1);
+stage.addEventListener('wheel',e=>{if(marking&&!drag){e.preventDefault();focusZoom(zoom*(e.deltaY>0?.85:1.18),e.clientX,e.clientY)}},{passive:false});
+function magnify(p,e){
+if(!marking||!$('showLens').checked)return;
+const l=$('lens'),g=l.getContext('2d'),s=54*w/out.getBoundingClientRect().width;
+l.hidden=false;l.style.left=e.clientY<265&&e.clientX<195?'auto':'14px';l.style.right=l.style.left==='auto'?'14px':'auto';
+g.fillStyle='#222';g.fillRect(0,0,240,240);g.drawImage(out,p[0]-s/2,p[1]-s/2,s,s,0,0,240,240);
+g.beginPath();g.moveTo(87,120);g.lineTo(153,120);g.moveTo(120,87);g.lineTo(120,153);
+g.strokeStyle='#0009';g.lineWidth=6;g.stroke();g.strokeStyle='white';g.lineWidth=2;g.stroke()
+}
+function gesture(){
+const [a,b]=touches.values();return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+}
+stage.addEventListener('pointerdown',e=>{
+if(!marking)return;
+options(false);
+if(e.pointerType!=='touch')return;
+touches.set(e.pointerId,e);out.setPointerCapture(e.pointerId);
+if(touches.size>=2){
+e.stopPropagation();
+if(drag&&mode!=='move'){put(ink,historyStack.pop(),w,h);future=drag.oldFuture;marked=drag.oldMark;render();steps()}
+drag=null;$('lens').hidden=true;
+const g=gesture(),b=out.getBoundingClientRect();
+pinch={...g,z:zoom,anchor:[(g.x-b.left)/b.width,(g.y-b.top)/b.height]}
+}
+},true);
+stage.addEventListener('pointermove',e=>{
+if(!touches.has(e.pointerId))return;
+touches.set(e.pointerId,e);
+if(pinch&&touches.size>=2){const g=gesture();focusZoom(pinch.z*g.d/pinch.d,g.x,g.y,pinch.anchor)}
+},true);
+function release(e){touches.delete(e.pointerId);if(touches.size<2)pinch=null}
+for(const k of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(k,release,true);
 function beginMark(first){
+future=[];options(false);$('diam').value=$('brush').value;$('diam').oninput();
 firstPass=first;marking=true;previous=historyStack;historyStack=[];
 $('editor').classList.add('marking');$('undo').disabled=true;$('reset').textContent='Limpar seleção';
-$('status').textContent='O azul indica a área protegida e não aparece no PNG.';
+$('status').textContent='O verde indica a área protegida e não aparece no PNG.';
 compare(false);tool('keep');lockLabel();render();document.querySelector('aside').scrollTop=0
 }
 $('editKeep').onclick=()=>beginMark(false);
 $('lock').onclick=()=>{
-if(drag)return;
-marked=hasInk();
+if(drag||pinch)return;
+future=[];options(false);marked=hasInk();
 saved.width=marked?w:1;saved.height=marked?h:1;
 if(marked){
  const c=saved.getContext('2d');c.drawImage(src,0,0);c.globalCompositeOperation='destination-in';c.drawImage(guard,0,0)
@@ -262,12 +365,12 @@ function fit(){
 if(!w||$('editor').hidden)return;
 const scale=Math.min(stage.clientWidth/w,stage.clientHeight/h)*zoom;
 $('frame').style.width=w*scale+'px';$('frame').style.height=h*scale+'px';
-$('level').textContent=Math.round(zoom*100)+'%'
+$('scaleView').textContent=$('level').textContent=Math.round(zoom*100)+'%'
 }
 new ResizeObserver(fit).observe(stage);
 function render(){
 if(marking){
-ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0);ctx.globalAlpha=.55;ctx.drawImage(guard,0,0);ctx.globalAlpha=1;return
+ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0);ctx.globalAlpha=+$('opacity').value/100;ctx.drawImage(guard,0,0);ctx.globalAlpha=1;return
 }
 ctx.clearRect(0,0,w,h);ctx.drawImage(selected?clean:src,0,0);
 ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);
@@ -287,6 +390,7 @@ $('compare').onclick=()=>compare(src.hidden);
 $('cut').oninput=()=>{let v=$('cut').value;src.style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('split').style.left=v+'%'};
 $('cut').oninput();
 function tool(id){
+for(const [k,v] of Object.entries(mapping))press(k,id===v);
 mode=id;$('ring').hidden=true;for(const k of ['erase','restore','move','keep','unkeep'])press(k,k===id);
 out.style.cursor=id==='move'?'grab':'crosshair';
 $('tip').textContent=id==='move'?'Amplie com + e arraste para navegar.':marking?'Use + para ampliar. Selecione Mover imagem para navegar.':'Arraste sobre a imagem para '+(id==='erase'?'apagar o fundo.':'recuperar partes da foto.')
@@ -297,15 +401,16 @@ function bg(b){background=b;press('clear',!b);press('solid',b);render()}
 $('clear').onclick=()=>bg(false);$('solid').onclick=$('color').oninput=()=>bg(true);
 $('plus').onclick=()=>{zoom=Math.min(6,zoom+.5);fit()};
 $('minus').onclick=()=>{zoom=Math.max(1,zoom-.5);fit()};
-function snapshot(){
+function capture(){
 let data=context().getImageData(0,0,w,h).data,a=new Uint8Array(w*h);
 for(let i=0;i<a.length;i++)a[i]=data[4*i+3];
-historyStack.push(a);if(historyStack.length>Math.min(15,Math.max(1,Math.floor(32000000/(w*h)))))historyStack.shift();
-$('undo').disabled=false
+return a}
+function snapshot(){if(marking)future=[];historyStack.push(capture());if(historyStack.length>Math.min(15,Math.max(1,Math.floor(32000000/(w*h)))))historyStack.shift();
+$('undo').disabled=false;if(marking)steps()
 }
 function put(c,a,width,height){
 const d=c.createImageData(width,height);
-for(let i=0;i<a.length;i++){d.data[4*i+3]=a[i];if(c===ink){d.data[i*4+1]=205;d.data[i*4+2]=255}}
+for(let i=0;i<a.length;i++){d.data[4*i+3]=a[i];if(c===ink){d.data[i*4+1]=207;d.data[i*4+2]=145}}
 c.putImageData(d,0,0)
 }
 $('undo').onclick=()=>{if(!historyStack.length)return;put(context(),historyStack.pop(),w,h);if(marking){marked=true;marked=hasInk();lockLabel()}$('undo').disabled=!historyStack.length;render()};
@@ -320,8 +425,8 @@ render()
 $('reset').onclick=()=>{snapshot();if(marking){ink.clearRect(0,0,w,h);marked=false;lockLabel();render()}else reset()};
 function point(e){let r=out.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
 out.onpointerdown=e=>{
-if(drag||e.button!==0)return;compare(false);out.setPointerCapture(e.pointerId);
-drag={id:e.pointerId,p:point(e),x:e.clientX+stage.scrollLeft,y:e.clientY+stage.scrollTop};
+if(drag||pinch||e.button!==0)return;compare(false);out.setPointerCapture(e.pointerId);
+drag={oldFuture:future,oldMark:marked,path:[],id:e.pointerId,p:point(e),x:e.clientX+stage.scrollLeft,y:e.clientY+stage.scrollTop};
 if(mode!=='move'){snapshot();out.onpointermove(e)}
 };
 out.onpointermove=e=>{
@@ -331,14 +436,28 @@ ring.style.cssText='left:'+(e.clientX-rect.left)+'px;top:'+(e.clientY-rect.top)+
 if(drag?.id!==e.pointerId)return;
 if(mode==='move'){stage.scrollLeft=drag.x-e.clientX;stage.scrollTop=drag.y-e.clientY;return}
 let p=point(e),r=Number($('brush').value)*w/out.getBoundingClientRect().width/2;
+if(mode==='lasso'){
+drag.path.push(p);render();ctx.save();ctx.beginPath();ctx.moveTo(...drag.path[0]);for(const xy of drag.path)ctx.lineTo(...xy);
+ctx.closePath();ctx.fillStyle='#00cf9144';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=w/rect.width*2;ctx.setLineDash([ctx.lineWidth*3,ctx.lineWidth*2]);ctx.stroke();ctx.restore();magnify(p,e);return
+}
 const m=context();
 if(marking&&mode==='keep'){marked=true;lockLabel()}
-m.save();m.strokeStyle=m.fillStyle=marking?'#00cdff':'black';m.globalCompositeOperation=(mode==='erase'||mode==='unkeep')?'destination-out':'source-over';
+m.save();m.strokeStyle=m.fillStyle=marking?'#00cf91':'black';m.globalCompositeOperation=(mode==='erase'||mode==='unkeep')?'destination-out':'source-over';
 m.lineWidth=r*2;m.lineCap='round';m.beginPath();m.moveTo(...drag.p);m.lineTo(...p);m.stroke();
-m.beginPath();m.arc(...p,r,0,Math.PI*2);m.fill();m.restore();drag.p=p;render()
+m.beginPath();m.arc(...p,r,0,Math.PI*2);m.fill();m.restore();drag.p=p;render();magnify(p,e)
 };
 out.onpointerleave=()=>$('ring').hidden=true;
-out.onlostpointercapture=()=>{drag=null;if(marking&&mode==='unkeep'){marked=hasInk();lockLabel()}};
+out.onlostpointercapture=e=>{
+if(e&&drag&&e.pointerId!==drag.id)return;
+$('lens').hidden=true;
+if(drag&&mode==='lasso'){
+if(drag.path.length>2){
+ink.beginPath();ink.moveTo(...drag.path[0]);for(const xy of drag.path)ink.lineTo(...xy);
+ink.closePath();ink.fillStyle='#00cf91';ink.fill();marked=true
+}else{historyStack.pop();future=drag.oldFuture}
+render();lockLabel()
+}
+drag=null;if(marking&&mode==='unkeep'){marked=hasInk();lockLabel()}};
 function stop(){worker?.terminate();worker=null;clearTimeout(timer)}
 function finish(alpha,msg){
 clearTimeout(timer);busy=false;base=null;selected=false;
