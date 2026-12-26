@@ -28,6 +28,8 @@ kbd{border:1px solid #ffffff30;border-radius:5px;padding:2px 5px;font:12px syste
 footer{border-top:1px solid #ffffff16;letter-spacing:.1em}
 @media(max-width:820px){header{height:68px}header svg{width:118px}#home{display:block;padding:42px 0;text-align:center}h1{font-size:clamp(49px,10vw,74px)}h1 br{display:none}h1 br+span{display:inline}#home .intro p{margin:16px auto 26px;font-size:15px}#home .note{margin:22px auto}#drop{padding:45px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#editor.marking .normal,#editor.marking #compare,#editor.marking #save,#editor.marking #retry,#editor.marking #uniform,#editor:not(.marking) #markPanel{display:none!important}
+#markPanel p{margin:8px 0 14px}#lock,#editKeep{width:100%;margin:0 0 14px}#markPanel .row{margin:12px 0}#keep[aria-pressed=true]{border-color:#54deed;color:#82efff}#ring{position:absolute;pointer-events:none;border-radius:50%;border:1px solid white;box-shadow:0 0 0 1px #111;transform:translate(-50%,-50%);z-index:2}#frame{overflow:hidden}#stage{display:flex;align-items:safe center;justify-content:safe center}
 </style>
 <header><a href="/" aria-label="YOITES"><svg viewBox="0 0 202 32" width="155" height="26" aria-hidden="true"><g transform="translate(7 1) skewX(-11)" fill="currentColor"><path d="M0 0H10L17 11L24 0H34L21 19V30H12V19Z"/><path fill-rule="evenodd" d="M44 0H58Q67 0 67 9V21Q67 30 58 30H44Q35 30 35 21V9Q35 0 44 0M46 8Q44 8 44 11V19Q44 22 46 22H56Q58 22 58 19V11Q58 8 56 8Z"/><path d="M72 0H81V30H72ZM85 0H116V8H105V30H96V8H85ZM120 0H150V7H129V12H146V18H129V23H150V30H120ZM163 0H187V7H165Q161 7 163 11L181 12Q188 13 188 21Q188 30 179 30H154V23H176Q181 23 178 19L161 18Q153 17 154 9Q154 0 163 0"/></g></svg></a><span>RemoveBG</span></header>
 <main>
@@ -48,12 +50,17 @@ footer{border-top:1px solid #ffffff16;letter-spacing:.1em}
 <section hidden id="editor">
 <div class="box">
 <div class="row"><button id="replace">＋ Nova imagem</button><small id="size"></small><button id="compare" aria-pressed="false">Comparar</button></div>
-<div id="stage"><div id="frame"><canvas id="out"></canvas><canvas hidden id="before"></canvas><div hidden id="split"></div></div></div>
+<div id="stage"><div id="frame"><canvas id="out"></canvas><div hidden id="ring"></div><canvas hidden id="before"></canvas><div hidden id="split"></div></div></div>
 <label hidden class="row" id="slider">Original<input id="cut" type="range" value="50" aria-label="Divisão antes e depois">Resultado</label>
 <div class="row"><button id="undo" disabled>↶ Desfazer</button><button id="reset">Redefinir</button><button id="minus" aria-label="Diminuir zoom">−</button><span id="level">100%</span><button id="plus" aria-label="Aumentar zoom">＋</button></div>
 </div>
-<aside><button class="primary" id="save" style="margin:0 0 18px;top:0;bottom:auto;z-index:1">↓　Baixar PNG</button>
-<button hidden id="retry" style="margin-bottom:16px">Usar IA geral</button><div id="uniform" hidden>
+<aside><div id="markPanel">
+<h2>Proteger detalhes</h2>
+<p>Pinte as áreas que devem ficar intactas. Cubra toda a parte que quer proteger. O restante será recortado automaticamente.</p>
+<div class="row"><button id="keep">Marcar</button><button id="unkeep">Borracha</button></div>
+<button class="primary" id="lock">Gerar sem marcação</button>
+</div><button class="primary" id="save" style="margin:0 0 18px;top:0;bottom:auto;z-index:1">↓　Baixar PNG</button>
+<button class="normal" id="editKeep">Editar proteção</button><button hidden id="retry" style="margin-bottom:16px">Usar IA geral</button><div id="uniform" hidden>
 <h2>Fundo uniforme</h2>
 <label class="row">Tolerância<input type="range" min="2" max="100" id="tol"><output id="tv"></output></label>
 <label class="row">Remover halo<input type="range" min="0" max="100" value="95" id="matte"><output id="mv">95%</output></label>
@@ -62,17 +69,17 @@ footer{border-top:1px solid #ffffff16;letter-spacing:.1em}
 <button id="apply">Recalcular recorte</button>
 <label class="row">Cortar base<input type="range" min="0" max="25" step="0.1" value="0" id="floor"><output id="fv">0%</output></label>
 <p>Use para esconder reflexos sob os pés.</p><hr></div>
-<h2>Ajustar recorte</h2>
-<div class="row"><button id="erase">Apagar</button><button id="restore">Restaurar</button></div>
+<div class="normal"><h2>Ajustar recorte</h2>
+<div class="row"><button id="erase">Apagar</button><button id="restore">Restaurar</button></div></div>
 <label class="row">Pincel<input type="range" id="brush" min="2" max="120" value="32"><output id="radius">32 px</output></label>
 <button id="move">✥ Mover imagem</button>
 <p id="tip"></p><hr>
-<h2>Fundo do PNG</h2>
+<div class="normal"><h2>Fundo do PNG</h2>
 <div class="row"><button id="clear" aria-pressed="true">Transparente</button><button id="solid">Cor</button><input type="color" id="color" value="#ffffff" aria-label="Cor de fundo"></div>
 
 <p>Exportação nas dimensões originais.</p>
 
-</aside></section>
+</div></aside></section>
 </main>
 <footer>YOITES　/　RemoveBG</footer>
 <script type="text/plain" id="worker">
@@ -122,6 +129,45 @@ postMessage({alpha},[alpha.buffer])
 const $=id=>document.getElementById(id),src=$('before'),out=$('out'),ctx=out.getContext('2d'),stage=$('stage'),mask=document.createElement('canvas'),m=mask.getContext('2d');
 let w,h,worker,timer,busy=false,zoom=1,mode,background=false,drag,historyStack=[],filename,base;
 const press=(id,b)=>$(id).setAttribute('aria-pressed',String(b));
+const guard=document.createElement('canvas'),ink=guard.getContext('2d'),saved=document.createElement('canvas');
+let marking=false,firstPass=false,marked=false,previous=[];
+function context(){return marking?ink:m}
+function lockLabel(){
+$('lock').textContent=marked?(firstPass?'Travar e gerar recorte':'Travar e voltar'):(firstPass?'Gerar sem marcação':'Voltar sem proteção')
+}
+function beginMark(first){
+firstPass=first;marking=true;previous=historyStack;historyStack=[];
+$('editor').classList.add('marking');$('undo').disabled=true;$('reset').textContent='Limpar seleção';
+$('status').textContent='O azul indica a área protegida e não aparece no PNG.';
+compare(false);tool('keep');lockLabel();render();document.querySelector('aside').scrollTop=0
+}
+$('editKeep').onclick=()=>beginMark(false);
+$('lock').onclick=()=>{
+if(drag)return;
+marked=hasInk();
+saved.width=marked?w:1;saved.height=marked?h:1;
+if(marked){
+ const c=saved.getContext('2d');c.drawImage(src,0,0);c.globalCompositeOperation='destination-in';c.drawImage(guard,0,0)
+}
+marking=false;historyStack=previous;previous=[];
+$('editor').classList.remove('marking');$('undo').disabled=!historyStack.length;$('reset').textContent='Redefinir';
+$('editKeep').textContent=marked?'Proteção travada · Editar':'Proteger detalhes';
+$('status').textContent=marked?'Seleção travada. Para alterar essa área, edite a proteção.':'';
+tool('move');document.querySelector('aside').scrollTop=0;
+if(!firstPass){render();return}
+firstPass=false;
+if(!flat){run();return}
+applyFlat();
+if(!selected){$('retry').hidden=false;reset()}
+};
+function hasInk(){
+ if(!marked)return false;
+ for(let y=0;y<h;y+=256){
+ const a=ink.getImageData(0,y,w,Math.min(h-y,256)).data;
+ for(let i=3;i<a.length;i+=4)if(a[i])return true
+ }
+ return false
+}
 let flat=null,clean=null,selected=false;
 function detect(){
 const d=src.getContext('2d').getImageData(0,0,w,h).data;
@@ -220,9 +266,16 @@ $('level').textContent=Math.round(zoom*100)+'%'
 }
 new ResizeObserver(fit).observe(stage);
 function render(){
+if(marking){
+ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0);ctx.globalAlpha=.55;ctx.drawImage(guard,0,0);ctx.globalAlpha=1;return
+}
 ctx.clearRect(0,0,w,h);ctx.drawImage(selected?clean:src,0,0);
 ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);
 if(flat&&+$('floor').value)ctx.clearRect(0,Math.round(h*(1-$('floor').value/100)),w,h);
+if(marked){
+ctx.globalCompositeOperation='destination-out';ctx.drawImage(guard,0,0);
+ctx.globalCompositeOperation='lighter';ctx.drawImage(saved,0,0)
+}
 if(background){ctx.globalCompositeOperation='destination-over';ctx.fillStyle=$('color').value;ctx.fillRect(0,0,w,h)}
 ctx.globalCompositeOperation='source-over'
 }
@@ -234,28 +287,28 @@ $('compare').onclick=()=>compare(src.hidden);
 $('cut').oninput=()=>{let v=$('cut').value;src.style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('split').style.left=v+'%'};
 $('cut').oninput();
 function tool(id){
-mode=id;for(const k of ['erase','restore','move'])press(k,k===id);
+mode=id;$('ring').hidden=true;for(const k of ['erase','restore','move','keep','unkeep'])press(k,k===id);
 out.style.cursor=id==='move'?'grab':'crosshair';
-$('tip').textContent=id==='move'?'Amplie com + e arraste para navegar.':'Arraste sobre a imagem para '+(id==='erase'?'apagar o fundo.':'recuperar partes da foto.')
+$('tip').textContent=id==='move'?'Amplie com + e arraste para navegar.':marking?'Use + para ampliar. Selecione Mover imagem para navegar.':'Arraste sobre a imagem para '+(id==='erase'?'apagar o fundo.':'recuperar partes da foto.')
 }
-for(const k of ['erase','restore','move'])$(k).onclick=()=>{compare(false);tool(k)};
+for(const k of ['erase','restore','move','keep','unkeep'])$(k).onclick=()=>{compare(false);tool(k)};
 $('brush').oninput=()=>$('radius').value=$('brush').value+' px';
 function bg(b){background=b;press('clear',!b);press('solid',b);render()}
 $('clear').onclick=()=>bg(false);$('solid').onclick=$('color').oninput=()=>bg(true);
 $('plus').onclick=()=>{zoom=Math.min(6,zoom+.5);fit()};
 $('minus').onclick=()=>{zoom=Math.max(1,zoom-.5);fit()};
 function snapshot(){
-let data=m.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);
+let data=context().getImageData(0,0,w,h).data,a=new Uint8Array(w*h);
 for(let i=0;i<a.length;i++)a[i]=data[4*i+3];
 historyStack.push(a);if(historyStack.length>Math.min(15,Math.max(1,Math.floor(32000000/(w*h)))))historyStack.shift();
 $('undo').disabled=false
 }
 function put(c,a,width,height){
 const d=c.createImageData(width,height);
-for(let i=0;i<a.length;i++)d.data[4*i+3]=a[i];
+for(let i=0;i<a.length;i++){d.data[4*i+3]=a[i];if(c===ink){d.data[i*4+1]=205;d.data[i*4+2]=255}}
 c.putImageData(d,0,0)
 }
-$('undo').onclick=()=>{if(!historyStack.length)return;put(m,historyStack.pop(),w,h);$('undo').disabled=!historyStack.length;render()};
+$('undo').onclick=()=>{if(!historyStack.length)return;put(context(),historyStack.pop(),w,h);if(marking){marked=true;marked=hasInk();lockLabel()}$('undo').disabled=!historyStack.length;render()};
 function reset(){
 if(flat){$('floor').value=0;$('fv').value='0%'}
 if(selected){$('tol').value=flat.t;$('tol').oninput();$('floor').value=0;$('fv').value='0%';$('matte').value=95;$('matte').oninput();$('islands').checked=true;refine();render();return}
@@ -264,7 +317,7 @@ if(base){m.imageSmoothingQuality='high';m.drawImage(base,0,0,w,h)}
 else m.fillRect(0,0,w,h);
 render()
 }
-$('reset').onclick=()=>{snapshot();reset()};
+$('reset').onclick=()=>{snapshot();if(marking){ink.clearRect(0,0,w,h);marked=false;lockLabel();render()}else reset()};
 function point(e){let r=out.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
 out.onpointerdown=e=>{
 if(drag||e.button!==0)return;compare(false);out.setPointerCapture(e.pointerId);
@@ -272,14 +325,20 @@ drag={id:e.pointerId,p:point(e),x:e.clientX+stage.scrollLeft,y:e.clientY+stage.s
 if(mode!=='move'){snapshot();out.onpointermove(e)}
 };
 out.onpointermove=e=>{
+const ring=$('ring'),rect=out.getBoundingClientRect();
+ring.hidden=mode==='move'||e.pointerType==='touch';
+ring.style.cssText='left:'+(e.clientX-rect.left)+'px;top:'+(e.clientY-rect.top)+'px;width:'+$('brush').value+'px;height:'+$('brush').value+'px';
 if(drag?.id!==e.pointerId)return;
 if(mode==='move'){stage.scrollLeft=drag.x-e.clientX;stage.scrollTop=drag.y-e.clientY;return}
 let p=point(e),r=Number($('brush').value)*w/out.getBoundingClientRect().width/2;
-m.save();m.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';
+const m=context();
+if(marking&&mode==='keep'){marked=true;lockLabel()}
+m.save();m.strokeStyle=m.fillStyle=marking?'#00cdff':'black';m.globalCompositeOperation=(mode==='erase'||mode==='unkeep')?'destination-out':'source-over';
 m.lineWidth=r*2;m.lineCap='round';m.beginPath();m.moveTo(...drag.p);m.lineTo(...p);m.stroke();
 m.beginPath();m.arc(...p,r,0,Math.PI*2);m.fill();m.restore();drag.p=p;render()
 };
-out.onlostpointercapture=()=>drag=null;
+out.onpointerleave=()=>$('ring').hidden=true;
+out.onlostpointercapture=()=>{drag=null;if(marking&&mode==='unkeep'){marked=hasInk();lockLabel()}};
 function stop(){worker?.terminate();worker=null;clearTimeout(timer)}
 function finish(alpha,msg){
 clearTimeout(timer);busy=false;base=null;selected=false;
@@ -317,9 +376,9 @@ busy=true;let img;
 try{
 img=await createImageBitmap(f);
 if(img.width*img.height>16000000||Math.max(img.width,img.height)>8192){busy=false;return error('Use uma imagem de até 16 megapixels e 8192 px por lado.')}
-if(historyStack.length&&!confirm('Trocar de imagem e descartar os ajustes?')){busy=false;return}
+if((marked||historyStack.length||previous.length)&&!confirm('Trocar de imagem e descartar os ajustes?')){busy=false;return}
 w=img.width;h=img.height;filename=f.name.replace(/\.[^.]+$/,'');
-for(const c of [src,mask,out]){c.width=w;c.height=h}
+marked=false;drag=null;saved.width=1;saved.height=1;for(const c of [src,mask,out,guard]){c.width=w;c.height=h}
 src.getContext('2d').drawImage(img,0,0);$('size').textContent=w+' × '+h+' px';
 background=false;press('clear',true);press('solid',false);
 flat=detect();clean=null;selected=false;historyStack=[];base=null;
@@ -328,9 +387,8 @@ if(flat){
 $('matte').value=95;$('matte').oninput();
 $('tol').value=flat.t;$('tol').oninput();
 $('islands').checked=true;
-busy=false;zoom=1;tool('move');screen('editor');fit();applyFlat();
-if(!selected){$('retry').hidden=false;$('undo').disabled=true;reset();compare(false)}
-}else run()
+}
+busy=false;zoom=1;screen('editor');beginMark(true);fit();stage.scrollTop=stage.scrollLeft=0
 }catch{busy=false;error('Não foi possível abrir a imagem. Tente outro arquivo.')}finally{img?.close()}
 }
 $('pick').onclick=$('replace').onclick=()=>$('file').click();
@@ -340,7 +398,7 @@ window.ondragleave=()=>document.body.classList.remove('over');
 window.ondrop=e=>{e.preventDefault();window.ondragleave();openFile(e.dataTransfer.files[0])};
 window.onpaste=e=>openFile(e.clipboardData.files[0]);
 $('save').onclick=()=>{
-const name=filename+'-yoites.png';
+if(marking)return;const name=filename+'-yoites.png';
 out.toBlob(blob=>{
 if(!blob){$('status').textContent='Falha ao exportar o PNG.';return}
 const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
