@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0e10">
+<title>Remover fundo de imagem grátis • YOITES</title>
+<meta name="description" content="Remova o fundo de fotos no navegador, ajuste o recorte e baixe em PNG transparente.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#21242a,transparent 65%),#0d0e10;color:#fafafa;font:15px/1.5 system-ui,sans-serif;min-height:100vh}header,main,footer{width:min(1140px,92%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{height:78px;border-bottom:1px solid #ffffff15}a{color:inherit}header a{font-weight:900;letter-spacing:4px;text-decoration:none;font-size:19px}small,footer,p,label{color:#abb0bd}small,footer{font-size:13px}small:before{content:'●';color:#aff2cc;margin-right:8px}footer{padding:28px 0}#home{text-align:center;padding:clamp(35px,8vh,100px) 0 20px}h1{font-size:clamp(38px,6vw,74px);line-height:1.04;letter-spacing:-.065em;margin:12px 0}h1 span{color:#aeb4c0}#home p{font-size:17px;margin:18px auto 35px}button,.box,aside{background:#1b1d22;border:1px solid #34373e;border-radius:13px;color:inherit}button{font:600 14px system-ui;cursor:pointer;padding:12px 16px;transition:.15s}button:hover:not(:disabled),button[aria-pressed=true]{background:#393e48;border-color:#9197a3}button:disabled{opacity:.4;cursor:default}.primary{background:#f7f8fa;color:#101115;padding:16px 25px;font-size:16px}.primary:hover:not(:disabled){background:#d1f9e3}#drop{max-width:735px;margin:auto;padding:46px 14px;background:linear-gradient(145deg,#202228,#15161a);border:1px dashed #646872;border-radius:24px;outline:7px solid #ffffff04}body.over #drop,body.over #stage{outline:3px solid #a5f2cd}svg{display:block;margin:0 auto 22px}#drop div{margin:15px 0 8px;color:#c4c7ce}#drop span{font-size:13px;color:#979ca8}#editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:26px}.box,aside{padding:18px;background:#16171b;border-radius:20px}#stage{height:clamp(320px,58vh,760px);display:grid;place-items:center;overflow:auto;margin:16px 0;background:#101114;border-radius:10px}#frame{position:relative;flex:none;background:repeating-conic-gradient(#484a50 0 25%,#383a40 0 50%) 0/24px 24px}canvas{width:100%;height:100%;display:block}#out{touch-action:none;cursor:crosshair}#before,#split{pointer-events:none;position:absolute;top:0;left:0}#split{height:100%;width:2px;background:white;box-shadow:0 0 5px #111}aside h2{font-size:16px;margin:0 0 14px}aside .row button{flex:1}hr{border:0;border-top:1px solid #303239;margin:20px 0}input{accent-color:#c0ecd4;cursor:pointer;min-width:0}input[type=range]{flex:1}input[type=color]{width:44px;height:40px;background:none;border:0}label{font-size:13px;margin:14px 0}aside p,#status{font-size:14px}#status{color:#bce6d0;text-align:center;overflow-wrap:anywhere}#save{width:100%;margin-top:20px}#job{text-align:center;padding:80px 0}progress{display:block;width:min(380px,90%);margin:24px auto;accent-color:#acf1cb}[hidden]{display:none!important}button:focus-visible,input:focus-visible{outline:3px solid #acf1cb}
+@media(max-width:820px){#editor{grid-template-columns:1fr}#stage{height:43vh}.box{padding:10px}header small{font-size:11px}button{padding:10px}footer{justify-content:center}#home p{font-size:15px}}
+</style>
+<header><a href="/">YOITES</a><small>Processamento local</small></header>
+<main>
+<input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp">
+<section id="home">
+<h1>Remova o fundo<br><span>da sua imagem.</span></h1>
+<p>Recorte com IA, ajuste os detalhes e baixe em PNG transparente.</p>
+<div id="drop">
+<svg width="94" height="78" viewBox="0 0 94 78" fill="none" aria-hidden="true"><rect x="10" y="15" width="59" height="49" rx="9" transform="rotate(-14 10 15)" fill="#333740" stroke="#737985" stroke-dasharray="4 4"/><g transform="rotate(9 53 42)"><rect x="23" y="17" width="60" height="50" rx="10" fill="#e4e7ed"/><circle cx="41" cy="32" r="6" fill="#383d46"/><path d="M30 57L43 44L50 50L63 35L76 50V60H30Z" fill="#383d46"/></g><path d="M79 0Q80 12 92 13Q80 14 79 26Q78 14 66 13Q78 12 79 0" fill="#adf3cc"/></svg>
+<button class="primary" id="pick">↑　Selecionar imagem</button>
+<div>ou arraste aqui e solte · Ctrl + V para colar</div>
+<span>JPG, PNG ou WebP · até 25 MB e 16 MP</span>
+</div>
+<p style="font-size:13px">Sua foto fica no dispositivo. O primeiro uso baixa cerca de 91 MB de IA, além do motor de execução.</p>
+</section>
+<section hidden id="job"><h2 id="phase" aria-live="polite"></h2><progress id="bar" max="100"></progress><button id="skip">Ir para o editor manual</button></section>
+<div id="status" role="status"></div>
+<section hidden id="editor">
+<div class="box">
+<div class="row"><button id="replace">＋ Nova imagem</button><small id="size"></small><button id="compare" aria-pressed="false">Comparar</button></div>
+<div id="stage"><div id="frame"><canvas id="out"></canvas><canvas hidden id="before"></canvas><div hidden id="split"></div></div></div>
+<label hidden class="row" id="slider">Original<input id="cut" type="range" value="50" aria-label="Divisão antes e depois">Resultado</label>
+<div class="row"><button id="undo" disabled>↶ Desfazer</button><button id="reset">Redefinir</button><button id="minus" aria-label="Diminuir zoom">−</button><span id="level">100%</span><button id="plus" aria-label="Aumentar zoom">＋</button></div>
+</div>
+<aside>
+<h2>Ajustar recorte</h2>
+<div class="row"><button id="erase">Apagar</button><button id="restore">Restaurar</button></div>
+<label class="row">Pincel<input type="range" id="brush" min="2" max="120" value="32"><output id="radius">32 px</output></label>
+<button id="move">✥ Mover imagem</button>
+<p id="tip"></p><hr>
+<h2>Fundo do PNG</h2>
+<div class="row"><button id="clear" aria-pressed="true">Transparente</button><button id="solid">Cor</button><input type="color" id="color" value="#ffffff" aria-label="Cor de fundo"></div>
+<button class="primary" id="save">↓　Baixar PNG</button>
+<p>Exportação nas dimensões originais.</p>
+<button hidden id="retry">Tentar IA novamente</button>
+</aside></section>
+</main>
+<footer><span>YOITES　/　RemoveBG</span><span><a href="https://github.com/aruiki/stemstudio-isnet-onnx">IS-Net · Apache 2.0</a>　·　<a href="https://onnxruntime.ai/">ONNX Runtime</a></span></footer>
+<script type="text/plain" id="worker">
+let session,ort;
+onmessage=async({data:rgb})=>{
+try{
+if(!session){
+const cdn='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+ort=await import(cdn+'ort.wasm.min.mjs');
+ort.env.wasm.wasmPaths=cdn;
+ort.env.wasm.numThreads=1;
+const url='https://raw.githubusercontent.com/aruiki/stemstudio-isnet-onnx/main/isnet-general-use.fp16w.onnx';
+let cache;
+try{cache=await caches.open('yoites-isnet-v1')}catch{}
+const hit=await cache?.match(url);
+let response=hit||await fetch(url);
+if(!response.ok)throw Error('modelo');
+const reader=response.body.getReader(),chunks=[];
+let bytes=0;
+while(true){
+const {done,value}=await reader.read();if(done)break;
+chunks.push(value);bytes+=value.length;
+postMessage({progress:Math.min(99,Math.floor(bytes/911000))})
+}
+postMessage({phase:'Preparando a IA…'});
+const blob=new Blob(chunks);
+session=await ort.InferenceSession.create(await blob.arrayBuffer(),{executionProviders:['wasm']});
+if(!hit)cache?.put(url,new Response(blob)).catch(()=>{});
+}
+postMessage({phase:'Separando o assunto do fundo…'});
+const n=1024*1024,x=new Float32Array(n*3);
+for(let i=0;i<n;i++)for(let c=0;c<3;c++)x[c*n+i]=rgb[4*i+c]/255-.5;
+const name=session.outputNames[0];
+const result=await session.run({[session.inputNames[0]]:new ort.Tensor('float32',x,[1,3,1024,1024])},[name]);
+const a=result[name].data;
+let low=Infinity,high=-Infinity;
+for(const v of a){low=Math.min(low,v);high=Math.max(high,v)}
+if(!(high>low)||a.length!==n)throw Error('máscara');
+const alpha=new Uint8ClampedArray(n);
+for(let i=0;i<n;i++)alpha[i]=255*(a[i]-low)/(high-low);
+postMessage({alpha},[alpha.buffer])
+}catch(e){postMessage({failed:true})}
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),src=$('before'),out=$('out'),ctx=out.getContext('2d'),stage=$('stage'),mask=document.createElement('canvas'),m=mask.getContext('2d');
+let w,h,worker,timer,busy=false,zoom=1,mode,background=false,drag,historyStack=[],filename,base;
+const press=(id,b)=>$(id).setAttribute('aria-pressed',String(b));
+function screen(id){for(const k of ['home','editor','job'])$(k).hidden=k!==id}
+function fit(){
+if(!w||$('editor').hidden)return;
+const scale=Math.min(stage.clientWidth/w,stage.clientHeight/h)*zoom;
+$('frame').style.width=w*scale+'px';$('frame').style.height=h*scale+'px';
+$('level').textContent=Math.round(zoom*100)+'%'
+}
+new ResizeObserver(fit).observe(stage);
+function render(){
+ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0);
+ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);
+if(background){ctx.globalCompositeOperation='destination-over';ctx.fillStyle=$('color').value;ctx.fillRect(0,0,w,h)}
+ctx.globalCompositeOperation='source-over'
+}
+function compare(b){
+for(const el of [src,$('split'),$('slider')])el.hidden=!b;
+press('compare',b)
+}
+$('compare').onclick=()=>compare(src.hidden);
+$('cut').oninput=()=>{let v=$('cut').value;src.style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('split').style.left=v+'%'};
+$('cut').oninput();
+function tool(id){
+mode=id;for(const k of ['erase','restore','move'])press(k,k===id);
+out.style.cursor=id==='move'?'grab':'crosshair';
+$('tip').textContent=id==='move'?'Amplie com + e arraste para navegar.':'Arraste sobre a imagem para '+(id==='erase'?'apagar o fundo.':'recuperar partes da foto.')
+}
+for(const k of ['erase','restore','move'])$(k).onclick=()=>{compare(false);tool(k)};
+$('brush').oninput=()=>$('radius').value=$('brush').value+' px';
+function bg(b){background=b;press('clear',!b);press('solid',b);render()}
+$('clear').onclick=()=>bg(false);$('solid').onclick=$('color').oninput=()=>bg(true);
+$('plus').onclick=()=>{zoom=Math.min(6,zoom+.5);fit()};
+$('minus').onclick=()=>{zoom=Math.max(1,zoom-.5);fit()};
+function snapshot(){
+let data=m.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);
+for(let i=0;i<a.length;i++)a[i]=data[4*i+3];
+historyStack.push(a);if(historyStack.length>Math.min(15,Math.max(1,Math.floor(32000000/(w*h)))))historyStack.shift();
+$('undo').disabled=false
+}
+function put(c,a,width,height){
+const d=c.createImageData(width,height);
+for(let i=0;i<a.length;i++)d.data[4*i+3]=a[i];
+c.putImageData(d,0,0)
+}
+$('undo').onclick=()=>{if(!historyStack.length)return;put(m,historyStack.pop(),w,h);$('undo').disabled=!historyStack.length;render()};
+function reset(){
+m.clearRect(0,0,w,h);
+if(base){m.imageSmoothingQuality='high';m.drawImage(base,0,0,w,h)}
+else m.fillRect(0,0,w,h);
+render()
+}
+$('reset').onclick=()=>{snapshot();reset()};
+function point(e){let r=out.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
+out.onpointerdown=e=>{
+if(drag||e.button!==0)return;compare(false);out.setPointerCapture(e.pointerId);
+drag={id:e.pointerId,p:point(e),x:e.clientX+stage.scrollLeft,y:e.clientY+stage.scrollTop};
+if(mode!=='move'){snapshot();out.onpointermove(e)}
+};
+out.onpointermove=e=>{
+if(drag?.id!==e.pointerId)return;
+if(mode==='move'){stage.scrollLeft=drag.x-e.clientX;stage.scrollTop=drag.y-e.clientY;return}
+let p=point(e),r=Number($('brush').value)*w/out.getBoundingClientRect().width/2;
+m.save();m.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';
+m.lineWidth=r*2;m.lineCap='round';m.beginPath();m.moveTo(...drag.p);m.lineTo(...p);m.stroke();
+m.beginPath();m.arc(...p,r,0,Math.PI*2);m.fill();m.restore();drag.p=p;render()
+};
+out.onlostpointercapture=()=>drag=null;
+function stop(){worker?.terminate();worker=null;clearTimeout(timer)}
+function finish(alpha,msg){
+clearTimeout(timer);busy=false;base=null;
+if(alpha){base=document.createElement('canvas');base.width=base.height=1024;put(base.getContext('2d'),alpha,1024,1024)}
+else stop();
+historyStack=[];$('undo').disabled=true;$('retry').hidden=!!alpha;
+$('status').textContent=msg;zoom=1;tool('move');compare(false);reset();screen('editor');fit()
+}
+function failure(){finish(null,'Não foi possível executar a IA. Confira a conexão ou use Apagar e Restaurar para recortar manualmente.')}
+function run(){
+busy=true;screen('job');$('status').textContent='';$('phase').textContent='Carregando a IA…';$('bar').removeAttribute('value');
+try{
+if(!worker){
+const url=URL.createObjectURL(new Blob([$('worker').textContent],{type:'text/javascript'}));
+worker=new Worker(url,{type:'module'});URL.revokeObjectURL(url)
+}
+worker.onerror=failure;worker.onmessage=({data})=>{
+if(data.failed)return failure();
+if(data.alpha)return finish(data.alpha,'Recorte pronto. Use Comparar para conferir as bordas.');
+if(data.phase){$('phase').textContent=data.phase;$('bar').removeAttribute('value')}
+else{$('bar').value=data.progress;$('phase').textContent='Carregando modelo · '+data.progress+'%'}
+};
+const c=document.createElement('canvas');c.width=c.height=1024;const t=c.getContext('2d');t.drawImage(src,0,0,1024,1024);
+let rgb=t.getImageData(0,0,1024,1024).data;worker.postMessage(rgb,[rgb.buffer]);timer=setTimeout(failure,240000)
+}catch{failure()}
+}
+$('skip').onclick=()=>finish(null,'Modo manual. Selecione Apagar para começar.');
+$('retry').onclick=()=>{if(!historyStack.length||confirm('Executar a IA vai substituir seus ajustes. Continuar?'))run()};
+async function openFile(f){
+if(!f||busy)return;
+const error=s=>$('status').textContent=s;
+if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>25*1024*1024)return error('Escolha um JPG, PNG ou WebP de até 25 MB.');
+busy=true;let img;
+try{
+img=await createImageBitmap(f);
+if(img.width*img.height>16000000||Math.max(img.width,img.height)>8192){busy=false;return error('Use uma imagem de até 16 megapixels e 8192 px por lado.')}
+if(historyStack.length&&!confirm('Trocar de imagem e descartar os ajustes?')){busy=false;return}
+w=img.width;h=img.height;filename=f.name.replace(/\.[^.]+$/,'');
+for(const c of [src,mask,out]){c.width=w;c.height=h}
+src.getContext('2d').drawImage(img,0,0);$('size').textContent=w+' × '+h+' px';
+background=false;press('clear',true);press('solid',false);run()
+}catch{busy=false;error('Não foi possível abrir a imagem. Tente outro arquivo.')}finally{img?.close()}
+}
+$('pick').onclick=$('replace').onclick=()=>$('file').click();
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+window.ondragover=e=>{e.preventDefault();document.body.classList.add('over')};
+window.ondragleave=()=>document.body.classList.remove('over');
+window.ondrop=e=>{e.preventDefault();window.ondragleave();openFile(e.dataTransfer.files[0])};
+window.onpaste=e=>openFile(e.clipboardData.files[0]);
+$('save').onclick=()=>{
+const name=filename+'-yoites.png';
+out.toBlob(blob=>{
+if(!blob){$('status').textContent='Falha ao exportar o PNG.';return}
+const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+},'image/png')
+};
+</script>
+</html>
