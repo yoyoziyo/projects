@@ -6,11 +6,13 @@ const match = location.pathname.match(/^\/encurtador\/([A-Za-z0-9]{3})\/?$/);
 const title = document.querySelector('#page-title');
 const message = document.querySelector('#page-message');
 const openLink = document.querySelector('#open-link');
+const cancelRedirect = document.querySelector('#cancel-redirect');
 
 function showError(heading, details) {
   title.textContent = heading;
   message.textContent = details;
   openLink.hidden = true;
+  cancelRedirect.hidden = true;
 }
 
 if (!match) {
@@ -32,8 +34,9 @@ if (!match) {
         openLink.hidden = false;
         title.textContent = 'Link encontrado.';
         message.textContent = 'Você será redirecionado automaticamente. Se não funcionar, selecione “Abrir link” abaixo.';
-        // Tempo para o botão ficar disponível mesmo em navegadores mais lentos.
-        setTimeout(() => {
+        // Permita que navegadores de TV cancelem o redirecionamento e usem o botão manual.
+        cancelRedirect.hidden = false;
+        const redirectTimer = setTimeout(() => {
           try {
             location.replace(destination.href);
           } catch (error) {
@@ -41,7 +44,13 @@ if (!match) {
             title.textContent = 'Abra pelo botão abaixo.';
             message.textContent = 'O redirecionamento automático não funcionou neste navegador.';
           }
-        }, 2500);
+        }, 8000);
+        cancelRedirect.addEventListener('click', () => {
+          clearTimeout(redirectTimer);
+          cancelRedirect.hidden = true;
+          title.textContent = 'Pronto para abrir.';
+          message.textContent = 'Selecione “Abrir link” para acessar o destino quando quiser.';
+        }, { once: true });
       }
     }
   } catch (error) {
